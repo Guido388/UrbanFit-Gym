@@ -1,0 +1,46 @@
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.12.13
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.5.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: null
+model_size_bytes: 296025
+model_uuid: 55f9bf78b496485c8ba170ec5cb91cf7
+prompts: null
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "Age", "required": false}, {"type": "string",
+    "name": "Gender", "required": true}, {"type": "string", "name": "Membership_Type",
+    "required": true}, {"type": "long", "name": "Membership_Duration_Months", "required":
+    true}, {"type": "double", "name": "Attendance_Frequency_Per_Week", "required":
+    false}, {"type": "long", "name": "Last_Checkin_Days_Ago", "required": true}, {"type":
+    "double", "name": "Monthly_Fee", "required": false}, {"type": "long", "name":
+    "Payment_Delay_Count", "required": true}, {"type": "double", "name": "Customer_Satisfaction_Score",
+    "required": false}, {"type": "long", "name": "Workout_Sessions_Completed", "required":
+    true}, {"type": "string", "name": "Personal_Trainer", "required": true}, {"type":
+    "long", "name": "Group_Class_Participation", "required": true}, {"type": "double",
+    "name": "BMI", "required": true}, {"type": "double", "name": "Distance_From_Gym_km",
+    "required": true}, {"type": "double", "name": "App_Usage_Hours", "required": true},
+    {"type": "long", "name": "Renewal_Count", "required": true}, {"type": "string",
+    "name": "Goal_Type", "required": true}, {"type": "string", "name": "UPI_Payment_Usage",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-04 22:57:45.362448'
