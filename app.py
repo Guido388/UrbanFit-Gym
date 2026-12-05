@@ -54,17 +54,22 @@ ETIQUETAS = {
 
 
 # ============================================================
-# COLUMNAS NUMÉRICAS QUE SE MOSTRARÁN CON DECIMALES
+# VARIABLES QUE EL USUARIO INTRODUCE CON DECIMALES
+# ============================================================
+#
+# IMPORTANTE:
+# Age, Attendance_Frequency_Per_Week,
+# Customer_Satisfaction_Score y App_Usage_Hours
+# NO aparecen aquí porque queremos mostrarlas como enteros.
+#
+# Antes de enviar los datos al modelo se convierten al tipo
+# requerido por la firma de MLflow.
 # ============================================================
 
 NUMERICAS_DECIMALES = {
-    "Age",
-    "Attendance_Frequency_Per_Week",
     "Monthly_Fee",
-    "Customer_Satisfaction_Score",
     "BMI",
     "Distance_From_Gym_km",
-    "App_Usage_Hours",
 }
 
 
@@ -101,22 +106,29 @@ COLUMNAS_STRING = [
 
 
 # ============================================================
-# CARGA DEL MODELO Y DE LA CONFIGURACIÓN
+# CARGA DEL MODELO
 # ============================================================
 
 @st.cache_resource
 def cargar_modelo():
+
     return mlflow.pyfunc.load_model(
         str(CARPETA / "model")
     )
 
 
+# ============================================================
+# CARGA DE CONFIGURACIÓN
+# ============================================================
+
 @st.cache_data
 def cargar_config():
+
     with open(
         CARPETA / "app_config.json",
-        encoding="utf-8"
+        encoding="utf-8",
     ) as f:
+
         return json.load(f)
 
 
@@ -131,6 +143,7 @@ COLUMNAS = cfg["columnas"]
 # ============================================================
 
 def mostrar_resultado(prediccion):
+
     st.success(
         f"Predicción del modelo: **{prediccion}**"
     )
@@ -139,32 +152,46 @@ def mostrar_resultado(prediccion):
 def ajustar_tipos(df):
     """
     Convierte las columnas del DataFrame a los tipos
-    esperados por la firma del modelo MLflow.
+    que espera la firma del modelo MLflow.
+
+    Algunas variables se muestran como enteros en la interfaz,
+    pero MLflow las espera como float64.
     """
 
     df = df.copy()
 
-    # Variables float64
+    # --------------------------------------------------------
+    # FLOAT64
+    # --------------------------------------------------------
+
     for col in COLUMNAS_FLOAT:
+
         df[col] = pd.to_numeric(
             df[col],
-            errors="coerce"
+            errors="raise",
         ).astype("float64")
 
-    # Variables int64
+
+    # --------------------------------------------------------
+    # INT64
+    # --------------------------------------------------------
+
     for col in COLUMNAS_INT:
+
         df[col] = pd.to_numeric(
             df[col],
-            errors="raise"
+            errors="raise",
         ).astype("int64")
 
-    # Variables categóricas/string
+
+    # --------------------------------------------------------
+    # STRING
+    # --------------------------------------------------------
+
     for col in COLUMNAS_STRING:
-        df[col] = (
-            df[col]
-            .astype("string")
-            .astype(str)
-        )
+
+        df[col] = df[col].astype(str)
+
 
     return df
 
@@ -186,8 +213,9 @@ def construir_plantilla():
         }
     ])
 
-    # Ajustamos también los tipos de la plantilla.
-    plantilla = ajustar_tipos(plantilla)
+    plantilla = ajustar_tipos(
+        plantilla
+    )
 
     return plantilla
 
@@ -198,7 +226,9 @@ def construir_plantilla():
 
 with st.sidebar:
 
-    st.header("Ficha del modelo")
+    st.header(
+        "Ficha del modelo"
+    )
 
     st.write(
         f"**Versión:** {cfg['version_modelo']}"
@@ -221,9 +251,8 @@ with st.sidebar:
     )
 
     st.caption(
-        "Aplicación de predicción basada en el "
-        "modelo entrenado con datos de clientes "
-        "del gimnasio."
+        "Aplicación de predicción basada en el modelo "
+        "entrenado con datos de clientes del gimnasio."
     )
 
 
@@ -247,7 +276,7 @@ st.write(
 
 tab_caso, tab_lote = st.tabs([
     "Un caso",
-    "Lote (CSV)"
+    "Lote (CSV)",
 ])
 
 
@@ -261,11 +290,18 @@ with tab_caso:
         "Datos del cliente"
     )
 
-    with st.form("formulario"):
+    with st.form(
+        "formulario"
+    ):
 
         col_izq, col_der = st.columns(2)
 
         caso = {}
+
+
+        # ====================================================
+        # CREACIÓN DE LOS CAMPOS DEL FORMULARIO
+        # ====================================================
 
         for i, col in enumerate(COLUMNAS):
 
@@ -277,12 +313,13 @@ with tab_caso:
 
             etiqueta = ETIQUETAS.get(
                 col,
-                col
+                col,
             )
 
-            # ================================================
+
+            # ------------------------------------------------
             # VARIABLES CATEGÓRICAS
-            # ================================================
+            # ------------------------------------------------
 
             if col in cfg["categoricas"]:
 
@@ -292,11 +329,15 @@ with tab_caso:
                 valor_default = info["default"]
 
                 try:
+
                     indice_default = opciones.index(
                         valor_default
                     )
+
                 except ValueError:
+
                     indice_default = 0
+
 
                 caso[col] = destino.selectbox(
                     etiqueta,
@@ -305,13 +346,19 @@ with tab_caso:
                     key=f"input_{col}",
                 )
 
-            # ================================================
+
+            # ------------------------------------------------
             # VARIABLES NUMÉRICAS
-            # ================================================
+            # ------------------------------------------------
 
             else:
 
                 info = cfg["numericas"][col]
+
+
+                # --------------------------------------------
+                # DECIMALES VISIBLES
+                # --------------------------------------------
 
                 if col in NUMERICAS_DECIMALES:
 
@@ -324,6 +371,11 @@ with tab_caso:
                         key=f"input_{col}",
                     )
 
+
+                # --------------------------------------------
+                # ENTEROS VISIBLES
+                # --------------------------------------------
+
                 else:
 
                     caso[col] = destino.number_input(
@@ -335,6 +387,7 @@ with tab_caso:
                         key=f"input_{col}",
                     )
 
+
         enviado = st.form_submit_button(
             "Predecir",
             type="primary",
@@ -343,52 +396,63 @@ with tab_caso:
 
 
     # ========================================================
-    # EJECUTAR PREDICCIÓN
+    # EJECUTAR PREDICCIÓN INDIVIDUAL
     # ========================================================
 
     if enviado:
 
         try:
 
-            # -----------------------------------------------
-            # Construir DataFrame
-            # -----------------------------------------------
+            # ------------------------------------------------
+            # CREAR DATAFRAME
+            # ------------------------------------------------
 
             entrada = pd.DataFrame(
                 [caso]
-            )[COLUMNAS]
+            )
 
 
-            # -----------------------------------------------
-            # Ajustar tipos según firma MLflow
-            # -----------------------------------------------
+            # ------------------------------------------------
+            # MANTENER EXACTAMENTE EL MISMO ORDEN
+            # DEL ENTRENAMIENTO
+            # ------------------------------------------------
+
+            entrada = entrada[
+                COLUMNAS
+            ]
+
+
+            # ------------------------------------------------
+            # CONVERTIR A LOS TIPOS REQUERIDOS
+            # POR LA FIRMA MLFLOW
+            # ------------------------------------------------
 
             entrada = ajustar_tipos(
                 entrada
             )
 
 
-            # -----------------------------------------------
-            # Realizar predicción
-            # -----------------------------------------------
+            # ------------------------------------------------
+            # PREDICCIÓN
+            # ------------------------------------------------
 
             prediccion = modelo.predict(
                 entrada
             )[0]
 
 
-            # -----------------------------------------------
-            # Mostrar resultado
-            # -----------------------------------------------
+            # ------------------------------------------------
+            # RESULTADO
+            # ------------------------------------------------
 
             mostrar_resultado(
                 prediccion
             )
 
 
-            # -----------------------------------------------
-            # Mostrar datos enviados
-            # -----------------------------------------------
+            # ------------------------------------------------
+            # INSPECCIÓN DE DATOS
+            # ------------------------------------------------
 
             with st.expander(
                 "Ver los datos enviados al modelo"
@@ -401,18 +465,22 @@ with tab_caso:
                 )
 
 
-                # Mostrar tipos para comprobación
-                st.write(
-                    "**Tipos enviados al modelo:**"
-                )
+                # --------------------------------------------
+                # TIPOS DE DATOS
+                # Útil para verificar la firma MLflow
+                # --------------------------------------------
 
                 tipos = pd.DataFrame({
                     "Variable": entrada.columns,
-                    "Tipo": [
+                    "Tipo enviado": [
                         str(entrada[c].dtype)
                         for c in entrada.columns
                     ],
                 })
+
+                st.write(
+                    "**Tipos enviados al modelo:**"
+                )
 
                 st.dataframe(
                     tipos,
@@ -440,9 +508,8 @@ with tab_lote:
     )
 
     st.write(
-        "Carga un archivo CSV que contenga las "
-        "mismas columnas utilizadas durante el "
-        "entrenamiento."
+        "Carga un archivo CSV que contenga las mismas "
+        "columnas utilizadas durante el entrenamiento."
     )
 
 
@@ -451,6 +518,7 @@ with tab_lote:
     # ========================================================
 
     plantilla = construir_plantilla()
+
 
     st.download_button(
         "Descargar plantilla CSV",
@@ -461,7 +529,7 @@ with tab_lote:
 
 
     # ========================================================
-    # CARGA DEL CSV
+    # CARGA DEL ARCHIVO
     # ========================================================
 
     archivo = st.file_uploader(
@@ -485,11 +553,12 @@ with tab_lote:
                 f"{error}"
             )
 
+
         else:
 
-            # ================================================
-            # VALIDAR COLUMNAS
-            # ================================================
+            # =================================================
+            # VALIDACIÓN DE COLUMNAS
+            # =================================================
 
             faltantes = [
                 c
@@ -505,14 +574,14 @@ with tab_lote:
                     + ", ".join(faltantes)
                 )
 
+
             else:
 
                 try:
 
-                    # ----------------------------------------
-                    # Seleccionar únicamente las columnas
-                    # que utiliza el modelo
-                    # ----------------------------------------
+                    # -----------------------------------------
+                    # SELECCIONAR COLUMNAS DEL MODELO
+                    # -----------------------------------------
 
                     datos_modelo = (
                         lote[COLUMNAS]
@@ -520,31 +589,31 @@ with tab_lote:
                     )
 
 
-                    # ----------------------------------------
-                    # Ajustar tipos según firma MLflow
-                    # ----------------------------------------
+                    # -----------------------------------------
+                    # AJUSTAR TIPOS A LA FIRMA MLFLOW
+                    # -----------------------------------------
 
                     datos_modelo = ajustar_tipos(
                         datos_modelo
                     )
 
 
-                    # ----------------------------------------
-                    # Predicción
-                    # ----------------------------------------
+                    # -----------------------------------------
+                    # GENERAR PREDICCIONES
+                    # -----------------------------------------
 
                     predicciones = modelo.predict(
                         datos_modelo
                     )
 
 
-                    # ----------------------------------------
-                    # Añadir resultado
-                    # ----------------------------------------
+                    # -----------------------------------------
+                    # GUARDAR PREDICCIONES
+                    # -----------------------------------------
 
-                    lote["prediccion"] = (
-                        predicciones
-                    )
+                    lote[
+                        "prediccion"
+                    ] = predicciones
 
 
                 except Exception as error:
@@ -557,9 +626,9 @@ with tab_lote:
 
                 else:
 
-                    # ========================================
+                    # =========================================
                     # RESULTADOS
-                    # ========================================
+                    # =========================================
 
                     st.success(
                         f"Se generaron "
@@ -567,9 +636,9 @@ with tab_lote:
                     )
 
 
-                    # ========================================
+                    # =========================================
                     # DISTRIBUCIÓN
-                    # ========================================
+                    # =========================================
 
                     st.subheader(
                         "Distribución de predicciones"
@@ -586,9 +655,9 @@ with tab_lote:
                     )
 
 
-                    # ========================================
+                    # =========================================
                     # VISTA PREVIA
-                    # ========================================
+                    # =========================================
 
                     st.subheader(
                         "Vista previa"
@@ -601,9 +670,9 @@ with tab_lote:
                     )
 
 
-                    # ========================================
+                    # =========================================
                     # DESCARGA
-                    # ========================================
+                    # =========================================
 
                     st.download_button(
                         "Descargar predicciones",
