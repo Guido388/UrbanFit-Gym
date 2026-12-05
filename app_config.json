@@ -1,0 +1,145 @@
+{
+  "version_modelo": "1.0.0",
+  "fecha_entrenamiento": "2026-12-04",
+  "algoritmo": "GradientBoostingClassifier",
+  "metricas_prueba": {
+    "accuracy": 0.702,
+    "f1_macro": 0.696
+  },
+  "python": "3.12.13",
+  "columnas": [
+    "Age",
+    "Gender",
+    "Membership_Type",
+    "Membership_Duration_Months",
+    "Attendance_Frequency_Per_Week",
+    "Last_Checkin_Days_Ago",
+    "Monthly_Fee",
+    "Payment_Delay_Count",
+    "Customer_Satisfaction_Score",
+    "Workout_Sessions_Completed",
+    "Personal_Trainer",
+    "Group_Class_Participation",
+    "BMI",
+    "Distance_From_Gym_km",
+    "App_Usage_Hours",
+    "Renewal_Count",
+    "Goal_Type",
+    "UPI_Payment_Usage"
+  ],
+  "numericas": {
+    "Age": {
+      "min": -5.0,
+      "max": 200.0,
+      "default": 40.0
+    },
+    "Membership_Duration_Months": {
+      "min": 1.0,
+      "max": 59.0,
+      "default": 30.0
+    },
+    "Attendance_Frequency_Per_Week": {
+      "min": 0.0,
+      "max": 49.0,
+      "default": 3.0
+    },
+    "Last_Checkin_Days_Ago": {
+      "min": 0.0,
+      "max": 89.0,
+      "default": 44.0
+    },
+    "Monthly_Fee": {
+      "min": 500.0,
+      "max": 99954.0,
+      "default": 3393.0
+    },
+    "Payment_Delay_Count": {
+      "min": 0.0,
+      "max": 9.0,
+      "default": 5.0
+    },
+    "Customer_Satisfaction_Score": {
+      "min": 1.0,
+      "max": 10.0,
+      "default": 5.0
+    },
+    "Workout_Sessions_Completed": {
+      "min": 1.0,
+      "max": 499.0,
+      "default": 252.0
+    },
+    "Group_Class_Participation": {
+      "min": 0.0,
+      "max": 29.0,
+      "default": 15.0
+    },
+    "BMI": {
+      "min": 7.9,
+      "max": 39.6,
+      "default": 23.9
+    },
+    "Distance_From_Gym_km": {
+      "min": 0.5,
+      "max": 25.0,
+      "default": 12.8
+    },
+    "App_Usage_Hours": {
+      "min": 0.0,
+      "max": 40.0,
+      "default": 20.2
+    },
+    "Renewal_Count": {
+      "min": 0.0,
+      "max": 7.0,
+      "default": 3.0
+    }
+  },
+  "categoricas": {
+    "Gender": {
+      "opciones": [
+        "??",
+        "FEMALE",
+        "Female",
+        "Male",
+        "Other",
+        "mAle",
+        "unknown"
+      ],
+      "default": "Male"
+    },
+    "Membership_Type": {
+      "opciones": [
+        "Annual",
+        "Half-Yearly",
+        "Monthly",
+        "Premium",
+        "Quarterly"
+      ],
+      "default": "Premium"
+    },
+    "Personal_Trainer": {
+      "opciones": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "Goal_Type": {
+      "opciones": [
+        "Athletic Training",
+        "Bodybuilding",
+        "Fitness",
+        "Muscle Gain",
+        "Weight Loss"
+      ],
+      "default": "Weight Loss"
+    },
+    "UPI_Payment_Usage": {
+      "opciones": [
+        "No",
+        "Yes"
+      ],
+      "default": "Yes"
+    }
+  }
+}
