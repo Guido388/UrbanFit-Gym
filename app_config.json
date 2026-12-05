@@ -97,13 +97,9 @@
   "categoricas": {
     "Gender": {
       "opciones": [
-        "??",
-        "FEMALE",
         "Female",
         "Male",
-        "Other",
-        "mAle",
-        "unknown"
+        "Other"
       ],
       "default": "Male"
     },
