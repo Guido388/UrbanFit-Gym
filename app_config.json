@@ -1,7 +1,7 @@
 {
   "version_modelo": "1.0.0",
   "fecha_entrenamiento": "2026-12-04",
-  "algoritmo": "GradientBoostingClassifier",
+  "algoritmo": "XGBClassifier",
   "metricas_prueba": {
     "accuracy": 0.702,
     "f1_macro": 0.696
